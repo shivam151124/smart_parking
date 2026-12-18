@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Smart Parking Management System
 
 A local Flask and SQLite web app. Python 3.9 or newer is required.
@@ -25,3 +26,7 @@ Open http://127.0.0.1:5000/ in a browser. The admin dashboard is at http://127.0
 5. In Admin, the cancelled booking remains visible in the booking history.
 
 `app.py` creates `parking.db` beside itself on first launch and seeds 80 default spaces across three levels: A01–A40 (Level 1), B01–B20 (Level 2), and C01–C20 (Level 3). Existing databases are upgraded in place: existing spaces and bookings are preserved, missing default spaces are added, and existing spaces default to Level 1. Filter the live map by level or spot number, and add or move spaces from the admin dashboard. SQLite enforces one active booking per space, even if two users submit requests for the same space. A closed space with no active booking shows as Unavailable. Treat booking references as private because they allow cancellation.
+=======
+# smart_parking
+A lightweight Flask and SQLite smart parking management system with live slot availability, secure booking and cancellation references, three-level filtering, and an admin dashboard to manage parking spaces and view booking history.
+>>>>>>> e2cc6feed13d3be12c3831e816f4f620267724d7
