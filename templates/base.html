@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c0d16">
+  <meta name="description" content="Reserve your parking spot at ParkSmart Mall across three easy-to-navigate levels.">
+  <title>{% block title %}ParkSmart Mall | Parking made easy{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <nav>
+    <a class="brand" href="{{ url_for('home') }}"><span class="brand-icon" aria-hidden="true">P</span> Park<span class="brand-accent">Smart</span><span class="brand-location">MALL</span></a>
+    <div class="nav-links"><a href="{{ url_for('home') }}">Find parking</a><a href="{{ url_for('admin') }}">Manage lot <span aria-hidden="true">↗</span></a></div>
+  </nav>
+  <main>
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+      <p class="notice {{ category }}" role="status">{{ message }}</p>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+  <script>
+    const slotSelect = document.querySelector("#slot-select");
+    const selectableSlots = document.querySelectorAll("[data-slot-id]");
+    const mapSlots = document.querySelectorAll("[data-slot-card]");
+    const selectionHint = document.querySelector("#selection-hint");
+    const floorFilters = document.querySelectorAll("[data-floor-filter]");
+    const spotSearch = document.querySelector("#spot-search");
+    const mapStatus = document.querySelector("#map-status");
+    const noSpots = document.querySelector("#no-spots");
+    let activeFloor = "all";
+
+    function updateSlotSelection() {
+      if (!slotSelect) return;
+      selectableSlots.forEach((card) => {
+        const selected = card.dataset.slotId === slotSelect.value;
+        card.classList.toggle("is-selected", selected);
+        card.setAttribute("aria-pressed", String(selected));
+      });
+    }
+
+    function updateMap() {
+      if (!spotSearch) return;
+      const query = spotSearch.value.trim().toLowerCase();
+      let visibleCount = 0;
+      mapSlots.forEach((card) => {
+        const matchesFloor = activeFloor === "all" || card.dataset.floor === activeFloor;
+        const matchesQuery = card.dataset.slotLabel.toLowerCase().includes(query);
+        const visible = matchesFloor && matchesQuery;
+        card.hidden = !visible;
+        if (visible) visibleCount += 1;
+      });
+      if (mapStatus) mapStatus.textContent = `${visibleCount} parking spaces shown.`;
+      if (noSpots) noSpots.hidden = visibleCount > 0;
+    }
+
+    selectableSlots.forEach((card) => {
+      card.addEventListener("click", () => {
+        if (!slotSelect) return;
+        slotSelect.value = card.dataset.slotId;
+        updateSlotSelection();
+        if (selectionHint) selectionHint.textContent = `${card.dataset.slotLabel} · ${card.dataset.floor} selected. Add your details below to reserve it.`;
+      });
+    });
+
+    floorFilters.forEach((filter) => {
+      filter.addEventListener("click", () => {
+        activeFloor = filter.dataset.floorFilter;
+        floorFilters.forEach((button) => {
+          const active = button === filter;
+          button.classList.toggle("is-active", active);
+          button.setAttribute("aria-pressed", String(active));
+        });
+        updateMap();
+      });
+    });
+
+    if (spotSearch) spotSearch.addEventListener("input", updateMap);
+    if (slotSelect) {
+      slotSelect.addEventListener("change", () => {
+        updateSlotSelection();
+        const selected = slotSelect.selectedOptions[0];
+        if (selected && selected.value && selectionHint) {
+          selectionHint.textContent = `${selected.textContent} selected.`;
+        }
+      });
+      updateSlotSelection();
+    }
+    updateMap();
+  </script>
+</body>
+</html>

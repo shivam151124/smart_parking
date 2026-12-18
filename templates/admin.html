@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="hero heading">
+  <div><p class="eyebrow">PARKING OPERATIONS</p><h1>Manage your mall garage.</h1><p>Update levels, availability, and booking activity.</p></div>
+  <form method="post" action="{{ url_for('logout') }}">
+    <input type="hidden" name="csrf" value="{{ session.csrf }}">
+    <button class="secondary">Sign out</button>
+  </form>
+</header>
+<section class="panel">
+  <h2>Add a slot</h2>
+  <form class="inline" method="post" action="{{ url_for('save_slot') }}">
+    <input type="hidden" name="csrf" value="{{ session.csrf }}">
+    <label>Slot label<input name="label" maxlength="16" placeholder="B01" required></label>
+    <label>Parking level<select name="floor">{% for floor in floors %}<option value="{{ floor }}">{{ floor }}</option>{% endfor %}</select></label>
+    <label class="check"><input type="checkbox" name="enabled" checked> Open for booking</label>
+    <button>Add slot</button>
+  </form>
+</section>
+<section class="panel">
+  <h2>Manage slots</h2>
+  <p>Closing an occupied slot keeps its current booking active and blocks new bookings after cancellation.</p>
+  {% for slot in slots %}
+  <form class="inline slot-row" method="post" action="{{ url_for('save_slot', slot_id=slot.id) }}">
+    <input type="hidden" name="csrf" value="{{ session.csrf }}">
+    <label>Spot label<input name="label" value="{{ slot.label }}" maxlength="16" required></label>
+    <label>Level<select name="floor">{% for floor in floors %}<option value="{{ floor }}" {% if floor == slot.floor %}selected{% endif %}>{{ floor }}</option>{% endfor %}</select></label>
+    <span class="badge {{ slot.status|lower }}">{{ slot.status }}</span>
+    <label class="check"><input type="checkbox" name="enabled" {% if slot.enabled %}checked{% endif %}> Open for booking</label>
+    <button>Save slot</button>
+  </form>
+  {% endfor %}
+</section>
+<section class="panel">
+  <h2>Booking history</h2>
+  {% if bookings %}
+  <div class="table-wrap"><table>
+    <thead><tr><th>Reference</th><th>Spot</th><th>Level</th><th>Name</th><th>Vehicle</th><th>Booked (UTC)</th><th>Status</th></tr></thead>
+    <tbody>
+      {% for booking in bookings %}
+      <tr>
+        <td><code>{{ booking.reference }}</code></td><td>{{ booking.label }}</td><td>{{ booking.floor }}</td>
+        <td>{{ booking.name }}</td><td>{{ booking.vehicle }}</td><td>{{ booking.booked_at }}</td>
+        <td>{% if booking.cancelled_at %}<span class="badge unavailable">Cancelled</span><small class="booking-time">{{ booking.cancelled_at }} UTC</small>{% else %}<span class="badge available">Active</span>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+  {% else %}<p>No bookings yet.</p>{% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="panel login">
+  <span class="slot-icon" aria-hidden="true">P</span>
+  <h1>Admin sign-in</h1>
+  <p class="muted">Sign in to manage parking slots and view bookings.</p>
+  <form method="post">
+    <input type="hidden" name="csrf" value="{{ session.csrf }}">
+    <label>Password<input name="password" type="password" required></label>
+    <button>Sign in</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block content %}
+{% set available = slots|selectattr('status', 'equalto', 'Available')|list %}
+<header class="hero">
+  <div class="hero-copy">
+    <p class="eyebrow"><span class="live-dot"></span> A BETTER WAY TO ARRIVE</p>
+    <h1><span class="title-outline">PARK</span><span class="title-solid">SMART<span class="title-period">.</span></span></h1>
+    <p class="hero-tagline">Your mall day starts<br>with a better parking spot.</p>
+    <p class="hero-description">Find your floor. Pick your space. Skip the parking-lot lap and get straight to the good part.</p>
+    <a class="hero-action" href="#parking-lot">FIND YOUR PARKING SPOT <span aria-hidden="true">↗</span></a>
+    <div class="hero-note"><span class="live-dot"></span> LIVE AVAILABILITY <span class="note-divider"></span> 3 MALL LEVELS</div>
+  </div>
+  <div class="hero-art" aria-hidden="true">
+    <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
+    <div class="art-crosshair"></div>
+    <div class="garage-visual">
+      <div class="garage-floor"><span class="floor-mark">LEVEL 03</span><span class="floor-window"></span><span class="floor-lights"></span></div>
+      <div class="garage-floor"><span class="floor-mark">LEVEL 02</span><span class="floor-window"></span><span class="floor-lights"></span></div>
+      <div class="garage-floor"><span class="floor-mark">LEVEL 01</span><span class="floor-window"></span><span class="floor-lights"></span></div>
+      <div class="garage-base"><span>ENTRY</span><span class="entry-arrow">↓</span></div>
+    </div>
+    <div class="hero-car">
+      <svg viewBox="0 0 360 170" role="presentation">
+        <defs>
+          <linearGradient id="carPaint" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b6a4ff"/><stop offset=".48" stop-color="#6679ef"/><stop offset="1" stop-color="#303d9d"/></linearGradient>
+          <linearGradient id="carGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d8efff" stop-opacity=".85"/><stop offset="1" stop-color="#6477be" stop-opacity=".48"/></linearGradient>
+          <filter id="carGlow" x="-40%" y="-50%" width="180%" height="200%"><feGaussianBlur stdDeviation="9"/></filter>
+        </defs>
+        <ellipse cx="187" cy="142" rx="137" ry="17" fill="#7282ff" opacity=".58" filter="url(#carGlow)"/>
+        <path d="M37 111 53 89c7-9 20-15 35-18l39-38c9-9 19-14 32-14h68c15 0 27 8 37 22l27 34 31 9c11 3 19 13 19 24v24H32v-14c0-7 1-12 5-17Z" fill="url(#carPaint)" stroke="#d3cbff" stroke-opacity=".72" stroke-width="2"/>
+        <path d="m141 44-35 33h73V33h-36c-1 0-1 0-2 1Zm48-11v44h81l-25-32c-7-8-15-12-24-12h-32Z" fill="url(#carGlass)" stroke="#e0e5ff" stroke-opacity=".55" stroke-width="2"/>
+        <path d="M54 91c15-7 31-10 48-10h190c12 0 24 4 33 12l-2 10H45l9-12Z" fill="#e1dcff" opacity=".38"/>
+        <path d="M40 113h31m220 0h34" stroke="#ffe0a2" stroke-linecap="round" stroke-width="7"/>
+        <path d="M87 128a28 28 0 1 0 56 0 28 28 0 0 0-56 0Zm155 0a28 28 0 1 0 56 0 28 28 0 0 0-56 0Z" fill="#151a32" stroke="#8491c8" stroke-width="5"/>
+        <circle cx="115" cy="128" r="11" fill="#bbc6f1"/><circle cx="270" cy="128" r="11" fill="#bbc6f1"/>
+      </svg>
+    </div>
+    <div class="art-card card-spots"><span class="card-icon">P</span><span><strong>{{ available|length }} spots</strong><small>ready on 3 levels</small></span><i class="card-pulse"></i></div>
+    <div class="art-card card-level"><span class="level-spark">✳</span><span><strong>YOUR NEXT STOP</strong><small>Level up. Park easy.</small></span></div>
+    <div class="art-caption"><span class="caption-line"></span> THE CITY IS YOURS TO EXPLORE</div>
+  </div>
+</header>
+<section class="stats-strip" aria-label="Parking availability">
+  <div class="stats-intro"><span class="live-dot"></span><span>THE GARAGE, AT A GLANCE</span></div>
+  <dl class="stats">
+    <div class="stat-total"><dt>Total parking</dt><dd>{{ slots|length }}</dd><span>across 3 levels</span></div>
+    <div class="stat-open"><dt>Open spots</dt><dd>{{ available|length }}</dd><span>ready when you are</span></div>
+    <div class="stat-busy"><dt>Currently parked</dt><dd>{{ slots|selectattr('status', 'equalto', 'Occupied')|list|length }}</dd><span>enjoying the mall</span></div>
+  </dl>
+</section>
+{% if booking %}
+<section class="panel confirmation">
+  <p class="eyebrow">YOU’RE ALL SET</p><h2>Your booking</h2>
+  <p>Slot <strong>{{ booking.slot }}</strong> · {{ booking.name }} · {{ booking.vehicle }}</p>
+  <p>Cancellation reference <strong><code>{{ booking.reference }}</code></strong></p>
+  <p>Save this reference so you can cancel your booking later.</p>
+</section>
+{% endif %}
+<section class="parking-area" id="parking-lot" aria-labelledby="slots-title">
+  <div class="section-heading lot-heading">
+    <div><p class="eyebrow">YOUR MALL PARKING MAP</p><h2 id="slots-title">Find your perfect spot</h2><p>Choose a level and tap any green space to reserve it.</p></div>
+    <div class="legend" aria-label="Parking spot status">
+      <span><i class="legend-dot available-dot"></i> Available</span>
+      <span><i class="legend-dot occupied-dot"></i> Occupied</span>
+      <span><i class="legend-dot closed-dot"></i> Closed</span>
+    </div>
+  </div>
+  <div class="map-toolbar">
+    <div class="floor-tabs" aria-label="Filter by parking level">
+      <button class="floor-tab is-active" type="button" data-floor-filter="all" aria-pressed="true">All levels <span>{{ slots|length }}</span></button>
+      {% for floor in floors %}
+      {% set floor_slots = slots|selectattr('floor', 'equalto', floor)|list %}
+      <button class="floor-tab" type="button" data-floor-filter="{{ floor }}" aria-pressed="false">{{ floor }} <span>{{ floor_slots|length }}</span></button>
+      {% endfor %}
+    </div>
+    <label class="spot-search"><span aria-hidden="true">⌕</span><input id="spot-search" type="search" placeholder="Find a spot, e.g. B08" aria-label="Search parking spots"></label>
+  </div>
+  <p class="selection-hint" id="selection-hint" aria-live="polite">Select a glowing green spot to reserve it.</p>
+  <p class="map-status sr-only" id="map-status" aria-live="polite"></p>
+  <div class="lot-surface">
+    <div class="slots" id="slot-grid">
+  {% for slot in slots %}
+      {% if slot.status == 'Available' %}
+      <button class="slot slot-{{ slot.status|lower }}" type="button" style="--slot-order: {{ loop.index0 % 12 }}" data-slot-card data-floor="{{ slot.floor }}" data-slot-id="{{ slot.id }}" data-slot-label="{{ slot.label }}" aria-pressed="false" aria-label="Select available spot {{ slot.label }}, {{ slot.floor }}">
+        <span class="slot-topline"><span class="slot-number">{{ slot.label }}</span><span class="slot-signal" aria-hidden="true"></span></span>
+        <span class="car-illustration" aria-hidden="true"><span></span><i></i></span>
+        <span class="slot-state">{{ slot.status }} <span aria-hidden="true">↗</span></span>
+      </button>
+      {% else %}
+      <article class="slot slot-{{ slot.status|lower }}" style="--slot-order: {{ loop.index0 % 12 }}" data-slot-card data-floor="{{ slot.floor }}" data-slot-label="{{ slot.label }}" aria-label="Spot {{ slot.label }}, {{ slot.floor }}: {{ slot.status }}">
+        <span class="slot-topline"><span class="slot-number">{{ slot.label }}</span><span class="slot-signal" aria-hidden="true"></span></span>
+        <span class="car-illustration" aria-hidden="true"><span></span><i></i></span>
+        <span class="slot-state">{{ slot.status }}</span>
+      </article>
+      {% endif %}
+  {% endfor %}
+    </div>
+    <div class="drive-lane" aria-hidden="true"><span>↕ &nbsp; MALL PARKING · DRIVE AISLE</span><span>↕ &nbsp; DRIVE AISLE · EXIT →</span></div>
+  </div>
+  <p class="no-spots" id="no-spots" hidden>No spots match your search. Try another level or spot number.</p>
+</section>
+<div class="columns">
+  <section class="panel booking-panel" id="booking-form">
+    <p class="eyebrow">QUICK RESERVATION</p><h2>Park. Shop. Enjoy.</h2>
+    <p class="muted">Reserve your spot before you head into the mall.</p>
+    {% if available %}
+    <form method="post" action="{{ url_for('book') }}">
+      <input type="hidden" name="csrf" value="{{ session.csrf }}">
+      <label>Full name<input name="name" maxlength="80" autocomplete="name" placeholder="Your name" required></label>
+      <label>Vehicle registration<input name="vehicle" maxlength="24" placeholder="MH 05 AB 1234" required></label>
+      <label>Your parking spot<select id="slot-select" name="slot_id" required>
+        <option value="">Choose a slot</option>
+        {% for slot in available %}<option value="{{ slot.id }}">{{ slot.label }} · {{ slot.floor }}</option>{% endfor %}
+      </select></label>
+      <button class="book-button">Reserve my spot <span aria-hidden="true">→</span></button>
+    </form>
+    {% else %}<p class="empty-state">All spots are occupied right now. Please check back soon.</p>{% endif %}
+  </section>
+  <section class="panel cancel-panel">
+    <p class="eyebrow">PLANS CHANGED?</p><h2>Free up your space.</h2>
+    <p class="muted">Plans changed? Enter your booking reference to release your spot.</p>
+    <form method="post" action="{{ url_for('cancel') }}">
+      <input type="hidden" name="csrf" value="{{ session.csrf }}">
+      <label>Booking reference<input name="reference" maxlength="16" placeholder="e.g. 8F12AB34CD56EF78" required></label>
+      <button class="secondary">Cancel my reservation</button>
+    </form>
+  </section>
+</div>
+<footer class="site-footer"><span class="brand-mini">P<span>ark</span>Smart</span><span>Have a great time at the mall. Drive safe!</span></footer>
+{% endblock %}
